@@ -2,7 +2,6 @@
 
 const $ = selector => document.querySelector(selector);
 const content = $('#content');
-const portal = 'https://cybercrime.gov.in/';
 const paths = {
   shield: '<path d="m12 3 8 3v6c0 5-5 8-8 10-3-2-8-5-8-10V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
@@ -11,7 +10,6 @@ const paths = {
   aid: '<path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M12 10v8m-4-4h8"/>',
   folder: '<path d="M3 7V5a2 2 0 0 1 2-2h5l3 4h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   file: '<path d="M14 2H5v20h14V7zM14 2v6h5M8 12h8m-8 4h6"/>',
-  phone: '<path d="m7 3 3 5-2.5 2c1.4 2.9 3.2 4.7 6.4 6l2-2.5 5 2.8c-.5 3.4-2.1 5.2-5.8 4C8.1 18.2 3.2 12.2 2.7 6.6 2.6 4.2 4 3 7 3Z"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
   message: '<path d="M3 4h18v13H8l-5 4z"/><path d="M7 9h10M7 12h6"/>',
@@ -27,16 +25,16 @@ const state = {mode:'message', message:'', link:'', transcript:'', screenshot:nu
   evidence:[], report:{kind:'Payment fraud', time:'', notes:''}, assessment:null};
 const guidance = {
   en: [
-    ['Contact your bank immediately','Use the number on your card or the help section in your banking app. Tell the bank which transaction you dispute.'],
-    ['Call 1930','Report financial cyber fraud to India’s national helpline. Keep your transaction reference and bank details handy.'],
-    ['Keep the original records','Save the messages, receipts, timestamps and any acknowledgement numbers.'],
-    ['Complete your complaint','Review your incident summary and submit it through the National Cyber Crime Reporting Portal.']
+    ['Prepare a bank enquiry','Practise describing the disputed payment using a fictional amount and date.'],
+    ['Prepare helpline notes','Write down the example transaction reference and a short account of what happened.'],
+    ['Gather sample records','Add a sample receipt or screenshot to the evidence vault.'],
+    ['Review your practice report','Check the details and download a copy for your demonstration.']
   ],
   hi: [
-    ['तुरंत अपने बैंक से संपर्क करें','कार्ड पर दिए नंबर या बैंक के ऐप से सहायता लें। बैंक को संदिग्ध लेनदेन की जानकारी दें।'],
-    ['1930 पर कॉल करें','वित्तीय साइबर धोखाधड़ी की सूचना दें। लेनदेन का संदर्भ नंबर और बैंक की जानकारी अपने पास रखें।'],
-    ['मूल रिकॉर्ड संभालकर रखें','संदेश, रसीदें, समय और शिकायत की पावती संख्या सुरक्षित रखें।'],
-    ['अपनी शिकायत पूरी करें','घटना का विवरण जाँचें और राष्ट्रीय साइबर अपराध रिपोर्टिंग पोर्टल पर शिकायत दर्ज करें।']
+    ['बैंक के लिए विवरण तैयार करें','काल्पनिक राशि और तारीख का उपयोग करके संदिग्ध भुगतान का विवरण लिखने का अभ्यास करें।'],
+    ['हेल्पलाइन के लिए नोट बनाएँ','उदाहरण के लेनदेन की संदर्भ संख्या और घटना का संक्षिप्त विवरण लिखें।'],
+    ['नमूना रिकॉर्ड इकट्ठा करें','साक्ष्य सूची में एक नमूना रसीद या स्क्रीनशॉट जोड़ें।'],
+    ['अभ्यास रिपोर्ट की जाँच करें','विवरण जाँचें और प्रदर्शन के लिए एक प्रति डाउनलोड करें।']
   ]
 };
 function title(name, glyph, tone='') {
@@ -54,8 +52,8 @@ function overview() {
   const quick = [
     ['guidance','Steps after a scam','amber'],['vault','Organise your originals','blue'],['report','Prepare an incident summary','violet']
   ];
-  return '<section class="hero"><img src="shield.webp" alt=""><div><p class="eyebrow">SAFETY WORKSPACE</p><h1>Your digital<br><span>safety desk.</span></h1><p>Check suspicious content, preserve evidence and prepare to report a scam.</p></div></section><div class="grid">'+checker()+
-    '<section class="panel">'+title('Money taken?','aid','amber')+'<p class="desc">If you see an unauthorised payment, act now.</p><ol class="guidelist"><li><span class="step">01</span><div><strong>Contact your bank</strong><small>Use the number on your card or in the bank’s app.</small></div></li><li><span class="step">02</span><div><strong><a href="tel:1930">Call 1930</a></strong><small>Report financial cyber fraud in India.</small></div></li><li><span class="step">03</span><div><strong>Keep the transaction record</strong><small>Save the reference number and payment receipt.</small></div></li></ol><a class="cardaction" href="#guidance">Open emergency guidance</a></section></div><div class="quickhead"><h2>Workspace tools</h2></div><div class="quickgrid">'+
+  return '<section class="hero"><img src="shield.webp" alt=""><div><p class="eyebrow">SAFETY WORKSPACE</p><h1>Your digital<br><span>safety desk.</span></h1><p>Practise checking suspicious content and building a report with sample evidence.</p></div></section><div class="grid">'+checker()+
+    '<section class="panel">'+title('Payment fraud walkthrough','aid','amber')+'<p class="desc">Use a fictional payment to try the response checklist.</p><ol class="guidelist"><li><span class="step">01</span><div><strong>Describe the payment</strong><small>Use an example amount, date and reference.</small></div></li><li><span class="step">02</span><div><strong>Prepare helpline notes</strong><small>Write a short account of the sample incident.</small></div></li><li><span class="step">03</span><div><strong>Gather sample evidence</strong><small>Choose a mock receipt or screenshot.</small></div></li></ol><a class="cardaction" href="#guidance">Open emergency guidance</a></section></div><div class="quickhead"><h2>Workspace tools</h2></div><div class="quickgrid">'+
     quick.map(([key,desc,tone])=>'<a class="toolcard" href="#'+key+'"><i class="iconbox '+tone+'">'+icon(pages[key][1])+'</i><div><h3>'+pages[key][0]+'</h3><small>'+desc+'</small></div></a>').join('')+'</div>';
 }
 function paintField() {
@@ -155,16 +153,16 @@ function bindChecker(){
 }
 function showGuidance(){
   const hi=state.language==='hi';
-  content.innerHTML=heading('Emergency guidance','Follow these steps if money has left your account.')+
+  content.innerHTML=heading('Emergency guidance','Rehearse the steps for a fictional payment dispute. Ticking a box only marks your progress.')+
     '<section class="panel wide"><label for="lang">Guidance language</label> <select class="lang" id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select><div lang="'+state.language+'">'+
     guidance[state.language].map(([label,desc],i)=>'<label class="choice"><input data-step="'+i+'" type="checkbox" '+(state.steps.has(i)?'checked':'')+'><span><strong>'+label+'</strong><small>'+desc+'</small></span></label>').join('')+
-    '<div class="toolrow"><a class="primary" href="tel:1930">'+icon('phone')+(hi?'1930 पर कॉल करें':'Call 1930')+'</a><a class="minor" href="'+portal+'" target="_blank" rel="noopener noreferrer">'+(hi?'रिपोर्टिंग पोर्टल खोलें':'Open reporting portal')+'</a></div></div><p class="subnote"><a class="source" href="https://rbi.org.in/commonperson/English/Scripts/SMSLimitedliability.aspx" target="_blank" rel="noopener noreferrer">Reserve Bank of India guidance</a></p></section>';
+    '<div class="toolrow"><a class="primary" href="#report">'+(hi?'अभ्यास रिपोर्ट तैयार करें':'Build practice report')+'</a></div></div></section>';
   $('#lang').value=state.language;
   $('#lang').onchange=e=>{state.language=e.target.value;showGuidance();$('#lang').focus();};
   document.querySelectorAll('[data-step]').forEach(box=>box.onchange=()=>{const n=Number(box.dataset.step);if(box.checked)state.steps.add(n);else state.steps.delete(n);});
 }
 function showVault(){
-  content.innerHTML=heading('Evidence vault','Gather the original files you want to reference in your report.')+
+  content.innerHTML=heading('Evidence vault','Choose sample files to reference in your practice report.')+
     '<section class="panel wide">'+title('Incident evidence','folder','blue')+'<label class="drop">Add receipts, screenshots or messages<input type="file" multiple id="evidence"></label><p class="subnote">'+icon('lock')+'Files stay in this tab until you refresh or close it. Keep your originals.</p><div id="items"></div><a class="cardaction" href="#report">Prepare incident summary</a></section>';
   const items=$('#items');
   if(!state.evidence.length)items.innerHTML='<p class="empty">Your evidence list is empty.</p>';
@@ -184,21 +182,21 @@ function showVault(){
 }
 function reportText(){
   const {kind,time,notes}=state.report;
-  return ['CyberSakshi · Incident summary',kind,time?'Incident time (local): '+time.replace('T',' '):'',notes.trim(),'Evidence checklist',...(
+  return ['CyberSakshi · Practice incident summary',kind,time?'Incident time (local): '+time.replace('T',' '):'',notes.trim(),'Evidence checklist',...(
     state.evidence.length?state.evidence.map(f=>'• '+f.name):['No evidence listed.'])].filter(Boolean).join('\n\n');
 }
 function showReport(){
-  content.innerHTML=heading('Report builder','Prepare a summary in your own words for the official reporting portal.')+
+  content.innerHTML=heading('Report builder','Describe a fictional incident and download a practice report to your device.')+
     '<form id="draft" class="panel wide">'+title('Incident details','file','violet')+'<label class="reportlabel" for="kind">Incident type</label><select id="kind"><option>Payment fraud</option><option>Phishing</option><option>Identity theft</option><option>Other</option></select><label class="reportlabel" for="time">When did it happen? (optional)</label><input id="time" type="datetime-local"><label class="reportlabel" for="notes">What happened?</label><textarea required id="notes" placeholder="Describe the contact, payment and any action you took. Leave out PINs, passwords and OTPs."></textarea><p class="subnote">'+state.evidence.length+' evidence file(s) listed · Draft stays in this tab</p><div class="actions"><a href="#vault" class="source">Manage evidence</a><button class="primary">Review summary</button></div></form>';
   for(const key of ['kind','time','notes']){const field=$('#'+key);field.value=state.report[key];field.oninput=()=>{state.report[key]=field.value;field.setCustomValidity('');};}
   $('#draft').onsubmit=e=>{
     e.preventDefault();
     if(!state.report.notes.trim()){$('#notes').setCustomValidity('Describe the incident before continuing.');$('#notes').reportValidity();return;}
-    $('#dialogbody').innerHTML='<h2 id="dialogtitle">Review your summary</h2><pre></pre><div class="toolrow"><button class="primary" id="download">Download summary</button><a class="minor" href="'+portal+'" target="_blank" rel="noopener noreferrer">Open reporting portal</a></div><p class="subnote">Submit the complaint yourself and attach your original evidence.</p>';
+    $('#dialogbody').innerHTML='<h2 id="dialogtitle">Review your summary</h2><pre></pre><div class="toolrow"><button class="primary" id="download">Download summary</button></div><p class="subnote">This practice summary is for your own records.</p>';
     $('#dialogbody pre').textContent=reportText();$('#modal').setAttribute('aria-labelledby','dialogtitle');$('#modal').showModal();
     $('#download').onclick=()=>{
       const url=URL.createObjectURL(new Blob([reportText()],{type:'text/plain;charset=utf-8'}));
-      const link=document.createElement('a');link.href=url;link.download='cybersakshi-incident-summary.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      const link=document.createElement('a');link.href=url;link.download='cybersakshi-practice-summary.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     };
   };
 }
