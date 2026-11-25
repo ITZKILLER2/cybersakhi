@@ -3,6 +3,10 @@
 const $ = selector => document.querySelector(selector);
 const content = $('#content');
 const paths = {
+  sliders: '<path d="M4 7h5m5 0h6M4 17h9m5 0h2"/><circle cx="11" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>',
+  cap: '<path d="m2 9 10-5 10 5-10 5zM6 12v4c4 3 8 3 12 0v-4m4-3v7"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h4m-7 4h3m4-7v1m0 5v1"/>',
+  flask: '<path d="M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10"/>',
   shield: '<path d="m12 3 8 3v6c0 5-5 8-8 10-3-2-8-5-8-10V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -43,18 +47,74 @@ function title(name, glyph, tone='') {
 function heading(name, description) {
   return '<div class="pagehead"><h1>'+name+'</h1><p class="desc">'+description+'</p></div>';
 }
+const apiOptions = {dns:true,key:''};
+let activeScan;
+
+const caseLibrary = [
+  {name:'Placement fee',type:'Message',glyph:'cap',tone:'orchid',mode:'message',value:'Congratulations on your campus placement! Pay the registration fee today to confirm your interview slot.'},
+  {name:'UPI refund',type:'Message',glyph:'qr',tone:'peach',mode:'message',value:'Your hostel deposit refund is ready. Scan this QR code to receive your refund.'},
+  {name:'Domain block test',type:'Link',glyph:'link',tone:'aqua',mode:'link',value:'https://malware.testcategory.com/'}
+];
+const checkerExamples = {
+  message: [...caseLibrary.filter(c=>c.mode==='message').map(c=>[c.name,c.value]),
+    ['Account warning','Your account will be blocked today. Send your OTP to keep it active.'],
+    ['Safety reminder','Your sign-in code expires in ten minutes. Never share your OTP with anyone.']],
+  link: [[caseLibrary[2].name,caseLibrary[2].value],['Disguised destination','https://support.example@refund.example/verify'],['Plain web address','https://example.org/help']]
+};
+
 function checker() {
-  return '<section class="panel">'+title('Scam checker','scan')+'<p class="desc">Look for warning signs in a message, link or screenshot before you respond.</p><div class="tabs" aria-label="Content type">'+
-    [['message','Message'],['link','Link'],['image','Screenshot']].map(([key,label])=>'<button class="tab" data-mode="'+key+'">'+icon(key)+label+'</button>').join('')+
-    '</div><form id="check"><div id="field"></div><div class="actions"><button class="sample" type="button" id="sample">Try an example</button><button class="primary" id="analyze">'+icon('scan')+'Check content</button></div></form><div class="subnote">'+icon('lock')+'Checked on this device</div><div id="result" aria-live="polite"></div></section>';
+  return `<section class="panel scan-panel">
+    ${title('Scam checker','scan')}
+    <p class="desc">Paste suspicious content to see the evidence behind a verdict.</p>
+    <div class="tabs" aria-label="Content type">${[['message','Message'],['link','Link'],['image','Screenshot']].map(([key,label])=>
+      '<button class="tab" data-mode="'+key+'">'+icon(key)+label+'</button>').join('')}</div>
+    <form id="check"><div id="field"></div>
+      <div class="actions"><select class="example-picker" id="sample" aria-label="Load an example"></select>
+      <button class="primary" id="analyze">${icon('scan')}Run scan</button></div>
+    </form><p class="subnote" id="scan-scope"></p><div id="result" aria-live="polite"></div>
+  </section>`;
 }
 function overview() {
-  const quick = [
-    ['guidance','Steps after a scam','amber'],['vault','Organise your originals','blue'],['report','Prepare an incident summary','violet']
-  ];
-  return '<section class="hero"><img src="shield.webp" alt=""><div><p class="eyebrow">SAFETY WORKSPACE</p><h1>Your digital<br><span>safety desk.</span></h1><p>Practise checking suspicious content and building a report with sample evidence.</p></div></section><div class="grid">'+checker()+
-    '<section class="panel">'+title('Payment fraud walkthrough','aid','amber')+'<p class="desc">Use a fictional payment to try the response checklist.</p><ol class="guidelist"><li><span class="step">01</span><div><strong>Describe the payment</strong><small>Use an example amount, date and reference.</small></div></li><li><span class="step">02</span><div><strong>Prepare helpline notes</strong><small>Write a short account of the sample incident.</small></div></li><li><span class="step">03</span><div><strong>Gather sample evidence</strong><small>Choose a mock receipt or screenshot.</small></div></li></ol><a class="cardaction" href="#guidance">Open emergency guidance</a></section></div><div class="quickhead"><h2>Workspace tools</h2></div><div class="quickgrid">'+
-    quick.map(([key,desc,tone])=>'<a class="toolcard" href="#'+key+'"><i class="iconbox '+tone+'">'+icon(pages[key][1])+'</i><div><h3>'+pages[key][0]+'</h3><small>'+desc+'</small></div></a>').join('')+'</div>';
+  return `<section class="hero"><div class="hero-art" aria-hidden="true"><img src="shield.webp" alt=""></div>
+    <div class="hero-copy"><p class="eyebrow"><i></i> CYBER SAFETY WORKSPACE</p>
+    <h1>Scam detection <em>lab.</em></h1><p>Investigate suspicious messages, links and screenshots before you act.</p></div></section>
+    <div class="grid">${checker()}<section class="panel case-panel">
+    <div class="case-header"><p class="kicker">DEMO MATERIAL</p><h2>Case library</h2>
+    <p class="desc">Load a sample into the checker.</p></div><div class="case-list">${caseLibrary.map((c,i)=>
+      '<button class="case" data-case="'+i+'"><i class="stamp '+c.tone+'">'+icon(c.glyph)+'</i><span><strong>'+c.name+'</strong><small>'+c.type+' sample</small></span><span class="load">Load</span></button>').join('')}</div>
+    </section></div>`;
+}
+
+function showScope() {
+  const note = $('#scan-scope');
+  if (!note) return;
+  const parts = [apiOptions.dns ? 'Public hostnames go to Cloudflare.' : 'Domain lookup is off.'];
+  if (state.mode !== 'link') parts.push(apiOptions.key ? 'Submitted text goes to Gemini.' : 'Text stays in this tab.');
+  note.textContent=parts.join(' ');
+}
+function cancelScan() {
+  if (activeScan) activeScan.abort();
+  activeScan=null;
+  const button=$('#analyze');
+  if(button) button.disabled=false;
+}
+
+function showSettings() {
+  $('#dialogbody').innerHTML=`<h2 id="dialogtitle">API settings</h2>
+    <form id="api-form"><label class="choice"><input id="dns" type="checkbox"><span><strong>Cloudflare domain check</strong><small>Send up to six public hostnames per scan to Cloudflare’s malware and phishing resolver.</small></span></label>
+    <label for="api-key" class="reportlabel">Gemini API key <small>Optional</small></label>
+    <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your own key">
+    <p class="desc">Adding a key sends submitted messages and reviewed screenshot text to Google for analysis. Your key stays in this tab until refresh. Clear it to switch off text review.</p>
+    <button class="primary">Save settings</button></form>`;
+  $('#dns').checked=apiOptions.dns;
+  $('#api-key').value=apiOptions.key;
+  $('#modal').setAttribute('aria-labelledby','dialogtitle');$('#modal').showModal();
+  $('#api-form').onsubmit=e=>{
+    e.preventDefault();
+    cancelScan();apiOptions.key=$('#api-key').value.trim();apiOptions.dns=$('#dns').checked;
+    $('#modal').close();state.assessment=null;
+    if($('#result')){showScope();showAssessment();}
+  };
 }
 function paintField() {
   document.querySelectorAll('[data-mode]').forEach(button=>{
@@ -69,17 +129,23 @@ function paintField() {
     (linkMode?'<input id="entry" type="text" inputmode="url" placeholder="Paste the suspicious link" required>':'<textarea id="entry" required placeholder="'+(imageMode?'Or enter the visible text yourself':'Paste the message you received')+'"></textarea>');
   const key = imageMode?'transcript':state.mode;
   $('#entry').value = state[key];
-  $('#entry').oninput = e=>{state[key]=e.target.value; state.assessment=null; showAssessment();};
-  $('#sample').hidden=imageMode;
+  $('#entry').oninput = e=>{cancelScan();state[key]=e.target.value; state.assessment=null; showAssessment();};
+  const sample = $('#sample');
+  sample.hidden = imageMode;
+  sample.replaceChildren(new Option('Try an example…', ''));
+  for (const [index, [name]] of (checkerExamples[state.mode] || []).entries()) {
+    sample.add(new Option(name, String(index)));
+  }
   if(imageMode){
     $('#ocrstatus').textContent=state.screenshot ? state.screenshot.name : 'Text recognition runs on this device.';
     $('#screenshot').onchange=e=>readScreenshot(e.target.files[0]);
   }
-  showAssessment();
+  showScope();showAssessment();
 }
 let ocrJob = 0;
 async function readScreenshot(file) {
   if(!file) return;
+  cancelScan();
   const job = ++ocrJob;
   state.screenshot = file;
   state.transcript=''; state.assessment=null; paintField();
@@ -98,57 +164,82 @@ async function readScreenshot(file) {
     if(job===ocrJob && status.isConnected)status.textContent='Text recognition is unavailable. Enter the visible words to continue.';
   } finally { if(worker)await worker.terminate(); }
 }
-function assess(value,mode) {
-  const flags=[];
-  const rules=[
-    [/\b(otp|one[- ]time (password|code)|upi pin|cvv|password)\b/i,'Mentions a private credential. Keep codes and PINs to yourself.'],
-    [/\b(urgent(ly)?|immediately|within \d+|account (will be |is )?(blocked|suspended)|act now)\b/i,'Uses time pressure. Verify the request through the organisation’s official app or number.'],
-    [/\b(lottery|claim your prize|guaranteed returns?|processing fee)\b/i,'Offers a reward or requests a fee. Confirm the offer independently.']
-  ];
-  if(mode!=='link')for(const [pattern,message] of rules)if(pattern.test(value))flags.push(message);
-  const candidates=mode==='link'?[value]:value.match(/https?:\/\/[^\s<>()]+/gi)||[];
-  for(const candidate of candidates){
-    let url;
-    try {
-      url=new URL(/^[\w+-]+:/.test(candidate)?candidate:'https://'+candidate);
-      if(!['http:','https:'].includes(url.protocol)||!url.hostname.includes('.'))throw new Error();
-    } catch {if(mode==='link')throw new Error('Enter a complete web address, such as example.org.'); continue;}
-    if(url.protocol==='http:')flags.push('The link uses an unencrypted HTTP connection.');
-    if(url.username||url.password)flags.push('The address includes text before an @ sign, which can disguise its destination.');
-    if(/^(bit\.ly|tinyurl\.com|t\.co|shorturl\.at)$/.test(url.hostname))flags.push('This shortened link hides its final destination.');
-    if(/(^|\.)xn--|^\d+(\.\d+){3}$/.test(url.hostname))flags.push('The host uses encoded characters or a numeric address. Check it against the official website.');
-  }
-  return [...new Set(flags)];
+const resultTitles = {
+  high: 'High risk',
+  review: 'Worth a closer look',
+  neutral: 'No warning signs identified'
+};
+
+function resultElement(tag, text, className) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (className) el.className = className;
+  return el;
 }
-function showAssessment(){
-  const result=$('#result');
-  result.replaceChildren();
-  if(!state.assessment)return;
-  const box=document.createElement('div');box.className='result';
-  const label=document.createElement('h3');const flags=state.assessment.flags;
-  label.textContent=flags.length?'Warning signs found':'No listed signs detected';
-  const list=document.createElement('ul');
-  for(const flag of flags){const li=document.createElement('li');li.textContent=flag;list.append(li);}
-  const note=document.createElement('p');note.textContent='This pattern check cannot confirm whether the sender or website is genuine.';
-  box.append(label,list,note);result.append(box);
+
+function showAssessment() {
+  const container = $('#result');
+  container.replaceChildren();
+  if (!state.assessment) return;
+  const {level, signals, hosts, checks} = state.assessment;
+  const section = document.createElement('section');
+  section.className = 'assessment assessment-' + level;
+  section.append(resultElement('p', 'SCAN RESULT', 'kicker'));
+  section.append(resultElement('h3', level === 'neutral' && state.assessment.partial ? 'Inconclusive scan' : resultTitles[level]));
+  if (hosts.length) section.append(resultElement('p', 'Destination host' + (hosts.length > 1 ? 's' : '') + ' · ' + hosts.join(', '), 'hosts'));
+  const list = document.createElement('ul');
+  for (const signal of signals) {
+    const item = document.createElement('li');
+    item.append(resultElement('small',signal.source,'attribution'),resultElement('strong', signal.title), resultElement('q', signal.evidence), resultElement('p', signal.advice));
+    list.append(item);
+  }
+  if (signals.length) section.append(list);
+  for (const check of checks) section.append(resultElement('p',check.source+' · '+check.status,'check-status'));
+  section.append(resultElement('p','These checks cannot confirm the sender’s identity or rule out a scam.','limits'));
+  container.append(section);
 }
 function bindChecker(){
   document.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>{
     if(button.dataset.mode===state.mode)return;
-    ocrJob++;state.mode=button.dataset.mode;state.assessment=null;paintField();
+    cancelScan();ocrJob++;state.mode=button.dataset.mode;state.assessment=null;paintField();
   });
-  $('#sample').onclick=()=>{
-    const field=$('#entry');
-    field.value=state.mode==='link'?'http://192.0.2.1/verify':'Urgent: your account will be blocked. Share your OTP immediately to keep it active.';
-    field.dispatchEvent(new Event('input'));field.focus();
+  $('#sample').onchange = event => {
+    const picker = event.target;
+    if (!picker.value) return;
+    const field = $('#entry');
+    field.value = checkerExamples[state.mode][Number(picker.value)][1];
+    picker.value = '';
+    field.dispatchEvent(new Event('input'));
+    field.focus();
   };
-  $('#check').onsubmit=e=>{
-    e.preventDefault();const field=$('#entry');
-    try{
-      if(!field.value.trim())throw new Error('Enter some content to check.');
-      state.assessment={flags:assess(field.value.trim(),state.mode)};showAssessment();
-    }catch(error){$('#result').textContent=error.message;field.focus();}
+  $('#check').onsubmit=async e=>{
+    e.preventDefault();
+    cancelScan();
+    const field=$('#entry'), value=field.value.trim();
+    let local;
+    try {
+      if (!value) throw new Error('Enter some content to check.');
+      if (value.length > 16000) throw new Error('Use up to 16,000 characters per scan.');
+      local=assess(value,state.mode);
+    } catch(error) { $('#result').textContent=error.message;field.focus();return; }
+    const controller=new AbortController();
+    activeScan=controller;
+    const timer=setTimeout(()=>controller.abort(),18000);
+    $('#analyze').disabled=true;$('#result').textContent='Scanning content…';
+    try {
+      const result=await scanContent(value,state.mode,local,apiOptions,controller.signal);
+      if(activeScan!==controller)return;
+      state.assessment=result;showAssessment();
+    } finally {
+      clearTimeout(timer);
+      if(activeScan===controller){activeScan=null;$('#analyze').disabled=false;}
+    }
   };
+  document.querySelectorAll('[data-case]').forEach(button=>button.onclick=()=>{
+    const item=caseLibrary[Number(button.dataset.case)];
+    cancelScan();ocrJob++;state.mode=item.mode;state[item.mode]=item.value;
+    state.assessment=null;paintField();$('#entry').focus();
+  });
   paintField();
 }
 function showGuidance(){
@@ -205,17 +296,21 @@ function menu(open){
 }
 function render(){
   const key=location.hash.slice(1);const page=Object.hasOwn(pages,key)?key:'overview';
-  ocrJob++;menu(false);if($('#modal').open)$('#modal').close();
-  $('#location').textContent=pages[page][0];document.title=pages[page][0]+' · CyberSakshi';
-  $('#nav').innerHTML=Object.entries(pages).map(([key,[label,glyph]])=>'<a href="#'+key+'" '+(page===key?'class="active" aria-current="page"':'')+'>'+icon(glyph)+label+'</a>').join('');
+  cancelScan();ocrJob++;menu(false);if($('#modal').open)$('#modal').close();
+  document.title=pages[page][0]+' · CyberSakshi';
+  const navItems=[['overview','Scan lab'],['guidance','Guidance'],['vault','Evidence vault'],['report','Report builder']];
+  $('#nav').innerHTML=navItems.map(([key,label])=>'<a href="#'+key+'" '+((page===key||(key==='overview' && page==='checker'))?'class="active" aria-current="page"':'')+'>'+label+'</a>').join('');
   if(page==='overview'||page==='checker'){
     content.innerHTML=page==='overview'?overview():heading('Scam checker','Check a suspicious message or website address.')+'<div class="wide">'+checker()+'</div>';bindChecker();
   }else if(page==='guidance')showGuidance();else if(page==='vault')showVault();else showReport();
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
-$('#menu').setAttribute('aria-controls','sidebar');
+$('#settings').onclick=showSettings;
+$('.close').onclick=()=>$('#modal').close();
+$('#modal').addEventListener('close',()=>{ if (!$('#modal').open) $('#dialogbody').replaceChildren(); });
+$('#menu').setAttribute('aria-controls','nav');
 $('#menu').onclick=()=>menu(!document.body.classList.contains('menu'));
-document.addEventListener('click',e=>{if(document.body.classList.contains('menu') && !e.target.closest('#menu') && (!e.target.closest('aside')||e.target.closest('aside a')))menu(false);});
+document.addEventListener('click',e=>{if(document.body.classList.contains('menu') && !e.target.closest('#menu') && (!e.target.closest('#nav')||e.target.closest('#nav a')))menu(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu')){menu(false);$('#menu').focus();}});
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);content.focus({preventScroll:true});});
 $('.skip').onclick=e=>{e.preventDefault();content.focus();};

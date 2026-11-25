@@ -1,4 +1,30 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'"><meta name="format-detection" content="telephone=no,email=no,address=no"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101213"><title>CyberSakshi · Safety workspace</title><link rel="stylesheet" href="style.css"><script defer src="ocr/tesseract.min.js"></script><script defer src="app.js"></script></head>
-<body><a class="skip" href="#content">Skip to content</a><aside id="sidebar"><a class="brand" href="#overview"><span class="mark" data-icon="shield"></span>Cyber<span>Sakshi</span></a><p class="navlabel">WORKSPACE</p><nav id="nav"></nav><div class="sidefoot"><div class="phonebox"><i data-icon="shield"></i><span>Practice with a fictional incident<strong>Demo mode</strong></span></div><div class="private"><i data-icon="lock"></i> Private session</div></div></aside>
-<div class="main"><header><div class="crumb"><button class="mobile" id="menu" aria-label="Toggle navigation" aria-expanded="false"><i data-icon="menu"></i></button><i data-icon="panel"></i><span>Workspace</span><b>/</b><strong id="location">Overview</strong></div><div class="topright"><span class="live"><span></span> Demo workspace</span><span class="avatar" aria-label="CyberSakshi">CS</span></div></header><main id="content" tabindex="-1"></main><footer><span>CyberSakshi</span> · Safety workspace <span class="footright">Prototype edition</span></footer></div><dialog id="modal"><form method="dialog"><button class="close" aria-label="Close">×</button></form><div id="dialogbody"></div></dialog></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://security.cloudflare-dns.com https://generativelanguage.googleapis.com; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="format-detection" content="telephone=no,email=no,address=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ecf0eb">
+  <title>CyberSakshi · Scam detection lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="ocr/tesseract.min.js"></script>
+  <script defer src="detection.js"></script>
+  <script defer src="providers.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="topbar">
+    <div class="bar-inner">
+      <a class="brand" href="#overview"><i class="mark" data-icon="shield"></i>CyberSakshi</a>
+      <button class="mobile" id="menu" aria-label="Toggle navigation" aria-expanded="false"><i data-icon="menu"></i></button>
+      <nav id="nav" aria-label="Workspace"></nav>
+      <button id="settings" class="settings"><i data-icon="sliders"></i>API settings</button>
+    </div>
+  </header>
+  <main id="content" tabindex="-1"></main>
+  <footer><strong>CyberSakshi</strong><span>Student safety workspace</span></footer>
+  <dialog id="modal"><button type="button" class="close" aria-label="Close">×</button><div id="dialogbody"></div></dialog>
+</body>
+</html>
