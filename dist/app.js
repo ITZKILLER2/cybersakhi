@@ -22,7 +22,7 @@ const paths = {
 };
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + paths[name] + '</svg>';
 const pages = {
-  overview: ['Overview','grid'], checker: ['Scam checker','scan'], guidance: ['Emergency guidance','aid'],
+  overview: ['Scam checker','grid'], checker: ['Scam checker','scan'], guidance: ['Emergency guidance','aid'],
   vault: ['Evidence vault','folder'], report: ['Report builder','file']
 };
 const state = {mode:'message', message:'', link:'', transcript:'', screenshot:null, language:'en', steps:new Set(),
@@ -51,45 +51,42 @@ const apiOptions = {dns:true,key:''};
 let activeScan;
 
 const caseLibrary = [
-  {name:'Placement fee',type:'Message',glyph:'cap',tone:'orchid',mode:'message',value:'Congratulations on your campus placement! Pay the registration fee today to confirm your interview slot.'},
-  {name:'UPI refund',type:'Message',glyph:'qr',tone:'peach',mode:'message',value:'Your hostel deposit refund is ready. Scan this QR code to receive your refund.'},
-  {name:'Domain block test',type:'Link',glyph:'link',tone:'aqua',mode:'link',value:'https://malware.testcategory.com/'}
+  {name:'A fee for a campus interview',mode:'message',value:'Your slot is Friday at 11. Please pay the ₹500 registration fee by 4 pm so we can send your interview link.'},
+  {name:'A refund from the hostel',mode:'message',value:'Your mess deposit is ready. Scan this QR code to receive the refund on UPI.'},
+  {name:'A blocked domain',mode:'link',value:'https://malware.testcategory.com/',preview:'Cloudflare’s test address for a blocked site.'},
+  {name:'An account warning',mode:'message',value:'Your account will be blocked today. Send your OTP to keep it active.'},
+  {name:'A sign-in reminder',mode:'message',value:'Your sign-in code expires in ten minutes. Never share your OTP with anyone.'},
+  {name:'A disguised address',mode:'link',value:'https://support.example@refund.example/verify'},
+  {name:'A plain web address',mode:'link',value:'https://example.org/help'}
 ];
-const checkerExamples = {
-  message: [...caseLibrary.filter(c=>c.mode==='message').map(c=>[c.name,c.value]),
-    ['Account warning','Your account will be blocked today. Send your OTP to keep it active.'],
-    ['Safety reminder','Your sign-in code expires in ten minutes. Never share your OTP with anyone.']],
-  link: [[caseLibrary[2].name,caseLibrary[2].value],['Disguised destination','https://support.example@refund.example/verify'],['Plain web address','https://example.org/help']]
-};
+
+function exampleButton(item, index) {
+  const preview = item.preview || (item.mode === 'message' ? '“'+item.value+'”' : item.value);
+  return `<button class="case" data-case="${index}" aria-label="Load example: ${item.name}">
+    <strong>${item.name}</strong><span>${preview}</span></button>`;
+}
 
 function checker() {
-  return `<section class="panel scan-panel">
-    ${title('Scam checker','scan')}
-    <p class="desc">Paste suspicious content to see the evidence behind a verdict.</p>
-    <div class="tabs" aria-label="Content type">${[['message','Message'],['link','Link'],['image','Screenshot']].map(([key,label])=>
+  return `<div class="pagehead checker-head"><h1>Scam checker</h1>
+    <p class="desc">Check a message, link or screenshot before you reply or pay.</p></div>
+    <div class="grid"><section class="scan-panel" aria-label="Check content">
+    <div class="tabs" role="group" aria-label="Content type">${[['message','Message'],['link','Link'],['image','Screenshot']].map(([key,label])=>
       '<button class="tab" data-mode="'+key+'">'+icon(key)+label+'</button>').join('')}</div>
     <form id="check"><div id="field"></div>
-      <div class="actions"><select class="example-picker" id="sample" aria-label="Load an example"></select>
-      <button class="primary" id="analyze">${icon('scan')}Run scan</button></div>
-    </form><p class="subnote" id="scan-scope"></p><div id="result" aria-live="polite"></div>
-  </section>`;
-}
-function overview() {
-  return `<section class="hero"><div class="hero-art" aria-hidden="true"><img src="shield.webp" alt=""></div>
-    <div class="hero-copy"><p class="eyebrow"><i></i> CYBER SAFETY WORKSPACE</p>
-    <h1>Scam detection <em>lab.</em></h1><p>Investigate suspicious messages, links and screenshots before you act.</p></div></section>
-    <div class="grid">${checker()}<section class="panel case-panel">
-    <div class="case-header"><p class="kicker">DEMO MATERIAL</p><h2>Case library</h2>
-    <p class="desc">Load a sample into the checker.</p></div><div class="case-list">${caseLibrary.map((c,i)=>
-      '<button class="case" data-case="'+i+'"><i class="stamp '+c.tone+'">'+icon(c.glyph)+'</i><span><strong>'+c.name+'</strong><small>'+c.type+' sample</small></span><span class="load">Load</span></button>').join('')}</div>
-    </section></div>`;
+      <div class="actions"><button class="primary" id="analyze">Check message</button>
+      <p class="subnote" id="scan-scope"></p></div>
+    </form><div id="result" aria-live="polite"></div></section>
+    <aside class="examples" aria-labelledby="examples-title"><h2 id="examples-title">Try an example</h2>
+      ${caseLibrary.slice(0,3).map(exampleButton).join('')}
+      <details><summary>More examples</summary>${caseLibrary.slice(3).map((item,i)=>exampleButton(item,i+3)).join('')}</details>
+    </aside></div>`;
 }
 
 function showScope() {
   const note = $('#scan-scope');
   if (!note) return;
-  const parts = [apiOptions.dns ? 'Public hostnames go to Cloudflare.' : 'Domain lookup is off.'];
-  if (state.mode !== 'link') parts.push(apiOptions.key ? 'Submitted text goes to Gemini.' : 'Text stays in this tab.');
+  const parts = [apiOptions.dns ? 'Cloudflare checks public domain names.' : 'Domain lookup is off.'];
+  if (state.mode !== 'link') parts.unshift(apiOptions.key ? 'Gemini reviews the text.' : 'Text is checked on your device.');
   note.textContent=parts.join(' ');
 }
 function cancelScan() {
@@ -125,17 +122,12 @@ function paintField() {
   const imageMode = state.mode === 'image';
   const linkMode = state.mode === 'link';
   $('#field').innerHTML = (imageMode ? '<label class="drop">Choose a screenshot (PNG, JPEG or WebP)<input id="screenshot" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="subnote" id="ocrstatus" role="status"></p>' : '') +
-    '<label class="reportlabel" for="entry">'+(imageMode?'Review the extracted English text':linkMode?'Website address':'Message text')+'</label>'+
-    (linkMode?'<input id="entry" type="text" inputmode="url" placeholder="Paste the suspicious link" required>':'<textarea id="entry" required placeholder="'+(imageMode?'Or enter the visible text yourself':'Paste the message you received')+'"></textarea>');
+    '<label class="entry-label" for="entry">'+(imageMode?'Review the extracted English text':linkMode?'Website address':'Your message')+'</label>'+
+    (linkMode?'<input id="entry" type="text" inputmode="url" placeholder="Paste the suspicious link" required>':'<textarea id="entry" required placeholder="'+(imageMode?'Or enter the visible text yourself':'Paste the message here…')+'"></textarea>');
   const key = imageMode?'transcript':state.mode;
   $('#entry').value = state[key];
   $('#entry').oninput = e=>{cancelScan();state[key]=e.target.value; state.assessment=null; showAssessment();};
-  const sample = $('#sample');
-  sample.hidden = imageMode;
-  sample.replaceChildren(new Option('Try an example…', ''));
-  for (const [index, [name]] of (checkerExamples[state.mode] || []).entries()) {
-    sample.add(new Option(name, String(index)));
-  }
+  $('#analyze').textContent = imageMode ? 'Check screenshot text' : linkMode ? 'Check link' : 'Check message';
   if(imageMode){
     $('#ocrstatus').textContent=state.screenshot ? state.screenshot.name : 'Text recognition runs on this device.';
     $('#screenshot').onchange=e=>readScreenshot(e.target.files[0]);
@@ -184,8 +176,7 @@ function showAssessment() {
   const {level, signals, hosts, checks} = state.assessment;
   const section = document.createElement('section');
   section.className = 'assessment assessment-' + level;
-  section.append(resultElement('p', 'SCAN RESULT', 'kicker'));
-  section.append(resultElement('h3', level === 'neutral' && state.assessment.partial ? 'Inconclusive scan' : resultTitles[level]));
+  section.append(resultElement('h2', level === 'neutral' && state.assessment.partial ? 'Inconclusive scan' : resultTitles[level]));
   if (hosts.length) section.append(resultElement('p', 'Destination host' + (hosts.length > 1 ? 's' : '') + ' · ' + hosts.join(', '), 'hosts'));
   const list = document.createElement('ul');
   for (const signal of signals) {
@@ -203,15 +194,6 @@ function bindChecker(){
     if(button.dataset.mode===state.mode)return;
     cancelScan();ocrJob++;state.mode=button.dataset.mode;state.assessment=null;paintField();
   });
-  $('#sample').onchange = event => {
-    const picker = event.target;
-    if (!picker.value) return;
-    const field = $('#entry');
-    field.value = checkerExamples[state.mode][Number(picker.value)][1];
-    picker.value = '';
-    field.dispatchEvent(new Event('input'));
-    field.focus();
-  };
   $('#check').onsubmit=async e=>{
     e.preventDefault();
     cancelScan();
@@ -298,10 +280,10 @@ function render(){
   const key=location.hash.slice(1);const page=Object.hasOwn(pages,key)?key:'overview';
   cancelScan();ocrJob++;menu(false);if($('#modal').open)$('#modal').close();
   document.title=pages[page][0]+' · CyberSakshi';
-  const navItems=[['overview','Scan lab'],['guidance','Guidance'],['vault','Evidence vault'],['report','Report builder']];
+  const navItems=[['overview','Checker'],['guidance','Guidance'],['vault','Evidence vault'],['report','Report builder']];
   $('#nav').innerHTML=navItems.map(([key,label])=>'<a href="#'+key+'" '+((page===key||(key==='overview' && page==='checker'))?'class="active" aria-current="page"':'')+'>'+label+'</a>').join('');
   if(page==='overview'||page==='checker'){
-    content.innerHTML=page==='overview'?overview():heading('Scam checker','Check a suspicious message or website address.')+'<div class="wide">'+checker()+'</div>';bindChecker();
+    content.innerHTML=checker();bindChecker();
   }else if(page==='guidance')showGuidance();else if(page==='vault')showVault();else showReport();
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
